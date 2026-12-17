@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="720" viewBox="0 0 360 720">
+  <rect width="360" height="720" rx="32" fill="#0b0b0b"/>
+  <rect x="18" y="18" width="324" height="684" rx="24" fill="#111827" stroke="#2563eb" stroke-width="2"/>
+  <rect x="54" y="92" width="252" height="252" rx="24" fill="#1f2937"/>
+  <text x="180" y="205" fill="#ffffff" font-family="Arial, sans-serif" font-size="24" text-anchor="middle">Anime Generation</text>
+  <text x="180" y="238" fill="#93c5fd" font-family="Arial, sans-serif" font-size="16" text-anchor="middle">Captura em breve</text>
+  <rect x="54" y="382" width="252" height="18" rx="9" fill="#374151"/>
+  <rect x="54" y="422" width="196" height="18" rx="9" fill="#374151"/>
+  <rect x="54" y="462" width="224" height="18" rx="9" fill="#374151"/>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <rect width="320" height="320" rx="24" fill="#9e1f26"/>
+  <g fill="#efefef" opacity=".16">
+    <g id="snow">
+      <circle cx="25" cy="30" r="3"/><circle cx="115" cy="22" r="3"/><circle cx="205" cy="35" r="3"/>
+      <circle cx="295" cy="24" r="3"/><circle cx="55" cy="130" r="3"/><circle cx="155" cy="105" r="3"/>
+      <circle cx="255" cy="145" r="3"/><circle cx="35" cy="220" r="3"/><circle cx="125" cy="270" r="3"/>
+      <circle cx="215" cy="235" r="3"/><circle cx="290" cy="290" r="3"/>
+    </g>
+  </g>
+  <g transform="translate(48 54)">
+    <path d="M4 158L70 22H103L154 158H117L106 126H62L49 158H4ZM73 96H96L85 61Z" fill="#ffffff"/>
+    <path d="M159 22H235L221 55H174C164 55 156 62 152 74L139 119C135 132 141 141 154 141H181L189 124H153L164 98H237L218 158H145C113 158 96 140 104 112L118 68C126 40 140 22 159 22Z" fill="#ffffff"/>
+    <path d="M59 31C58 10 73 -2 92 1C113 5 119 18 116 37L59 31Z" fill="#8f151b"/>
+    <path d="M56 31C73 16 96 12 115 28L108 48C84 38 67 40 54 49Z" fill="#f7f7f7"/>
+    <circle cx="48" cy="48" r="16" fill="#ffffff"/>
+  </g>
+</svg>

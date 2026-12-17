@@ -1,0 +1,46 @@
+name: Relatar um bug
+description: Reporte um problema encontrado em uma versão oficial
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Inclua apenas informações que possam ser compartilhadas publicamente.
+  - type: input
+    id: version
+    attributes:
+      label: Versão do aplicativo
+      placeholder: "Ex.: não publicada"
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Versão do Android
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Dispositivo
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Passos para reproduzir
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Resultado observado
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado
+    validations:
+      required: true
