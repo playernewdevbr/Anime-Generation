@@ -15,7 +15,6 @@ void main() {
     final client = SupabaseClient(
       'https://anime-generation.supabase.co',
       'test-public-key',
-      authOptions: const AuthClientOptions(persistSession: false),
     );
     await tester.pumpWidget(AnimeGenerationApp(client: client));
     await tester.pumpAndSettle();

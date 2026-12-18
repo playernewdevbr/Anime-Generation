@@ -182,28 +182,6 @@ class _AppShellState extends State<AppShell> {
     });
   }
 
-  Future<void> _deleteEntry(MediaEntry entry) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Remover título'),
-        content: Text('Deseja remover "${entry.title}" e seus comentários?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remover'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    await _runStoreAction(context, () => widget.store.deleteEntry(entry));
-  }
-
   @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.sizeOf(context).width >= 850;
@@ -501,6 +479,28 @@ class CatalogScreen extends StatefulWidget {
 
 class _CatalogScreenState extends State<CatalogScreen> {
   String _query = '';
+
+  Future<void> _deleteEntry(MediaEntry entry) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remover título'),
+        content: Text('Deseja remover "${entry.title}" e seus comentários?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Remover'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _runStoreAction(context, () => widget.store.deleteEntry(entry));
+  }
 
   @override
   Widget build(BuildContext context) {

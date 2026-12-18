@@ -56,6 +56,7 @@ jobs:
           app="$RUNNER_TEMP/anime_generation"
           flutter create --project-name anime_generation --org com.animegeneration --platforms=android "$app"
           cp "$GITHUB_WORKSPACE/pubspec.yaml" "$app/pubspec.yaml"
+          cp "$GITHUB_WORKSPACE/analysis_options.yaml" "$app/analysis_options.yaml"
           rm -rf "$app/lib" "$app/test"
           cp -R "$GITHUB_WORKSPACE/lib" "$app/lib"
           cp -R "$GITHUB_WORKSPACE/test" "$app/test"
@@ -178,6 +179,7 @@ jobs:
           $app = Join-Path $env:RUNNER_TEMP "anime_generation"
           flutter create --project-name anime_generation --org com.animegeneration --platforms=windows $app
           Copy-Item "$env:GITHUB_WORKSPACE\pubspec.yaml" "$app\pubspec.yaml" -Force
+          Copy-Item "$env:GITHUB_WORKSPACE\analysis_options.yaml" "$app\analysis_options.yaml" -Force
           Remove-Item "$app\lib", "$app\test" -Recurse -Force
           Copy-Item "$env:GITHUB_WORKSPACE\lib" "$app\lib" -Recurse
           Copy-Item "$env:GITHUB_WORKSPACE\test" "$app\test" -Recurse
