@@ -5,114 +5,128 @@
 </p>
 
 <p align="center">
-  <strong>Aplicativo Android oficial do projeto Anime Generation.</strong>
+  <strong>Um projeto de entretenimento para fãs de animes e mangás.</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/playernewdevbr/Anime-Generation/releases"><img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-n%C3%A3o%20publicada-6b7280"></a>
-  <a href="https://github.com/playernewdevbr/Anime-Generation/releases"><img alt="Plataforma" src="https://img.shields.io/badge/plataforma-Android-2563eb"></a>
-  <a href="LICENSE"><img alt="Licença" src="https://img.shields.io/badge/licen%C3%A7a-MIT-black"></a>
+  <a href="https://github.com/playernewdevbr/Anime-Generation/releases"><img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-ainda%20n%C3%A3o%20publicada-6b7280"></a>
+  <a href="https://github.com/playernewdevbr/Anime-Generation/releases"><img alt="Plataforma inicial" src="https://img.shields.io/badge/plataforma-inicial%3A%20Android-2563eb"></a>
+  <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-black"></a>
 </p>
 
 ## Apresentação
 
-O **Anime Generation** é um projeto de aplicativo Android criado para oferecer uma experiência própria da marca Anime Generation. Este repositório serve como página oficial do projeto, centro de distribuição e base de documentação para usuários e contribuidores.
+O **Anime Generation** é um projeto de aplicativo de entretenimento voltado a pessoas que acompanham animes e mangás. A proposta reúne catálogos e recursos sociais em uma experiência organizada para descobrir, acompanhar e compartilhar interesses.
 
-As tecnologias, recursos e requisitos finais serão publicados nesta página assim que forem confirmados pela equipe responsável pelo aplicativo.
+O desenvolvimento está em andamento. Os recursos descritos neste README são planejados e ainda não representam funcionalidades disponíveis no aplicativo.
 
-## Funcionalidades
+## Sobre o projeto
 
-Nenhuma funcionalidade é considerada publicada até que uma versão oficial seja disponibilizada.
+O objetivo é criar um espaço para explorar títulos, acompanhar episódios e capítulos e interagir com outros fãs por meio de recursos como favoritos, perfis, comentários, curtidas e Tier Lists.
 
-Consulte [FUNCIONALIDADES.md](docs/FUNCIONALIDADES.md) para o modelo de documentação das futuras versões.
+O **Android será a primeira plataforma**. A arquitetura e a experiência poderão ser expandidas para outras plataformas no futuro, conforme o projeto avançar. Este repositório ainda não contém o código-fonte do aplicativo nem uma versão instalável.
 
-## Capturas de tela
+## Funcionalidades planejadas
 
-Capturas oficiais serão adicionadas aqui após a primeira publicação do aplicativo.
+Os itens abaixo são objetivos de desenvolvimento, não recursos implementados:
 
-<p align="center">
-  <img src="assets/screenshots/preview-placeholder.svg" alt="Espaço reservado para captura de tela 1" width="220">
-  <img src="assets/screenshots/preview-placeholder.svg" alt="Espaço reservado para captura de tela 2" width="220">
-  <img src="assets/screenshots/preview-placeholder.svg" alt="Espaço reservado para captura de tela 3" width="220">
-</p>
+| Recurso | Proposta |
+| --- | --- |
+| Catálogo de animes | Explorar e consultar títulos de anime |
+| Catálogo de mangás | Explorar e consultar títulos de mangá |
+| Episódios e capítulos | Acompanhar conteúdo relacionado aos títulos |
+| Favoritos | Salvar títulos de interesse |
+| Tier List | Organizar títulos em listas classificadas pelo usuário |
+| Perfis de usuários | Apresentar informações e atividade dos usuários |
+| Comentários e curtidas | Interagir com publicações e conteúdos |
+| Personalização de perfil | Ajustar a apresentação do perfil |
 
-## Downloads
+## Edições planejadas
 
-> **Nenhuma versão APK foi publicada ainda.** Não há download disponível neste momento.
+As edições abaixo são planos de distribuição. Nenhuma delas está disponível para download atualmente.
 
-Futuras versões serão distribuídas exclusivamente pela área de [Releases](https://github.com/playernewdevbr/Anime-Generation/releases) deste repositório.
+### Anime Generation Universal
 
-- **Versão atual:** não publicada
-- **Data de lançamento:** não informada
-- **Android mínimo:** será informado no primeiro Release
-- **Notas da versão:** disponíveis em cada Release oficial
+Edição Android planejada para atender à maior variedade possível de celulares, com atenção a aparelhos básicos e intermediários e a diferentes arquiteturas e configurações. Será a opção recomendada para a maioria dos usuários, após validação de compatibilidade.
 
-### Como baixar uma versão oficial
+### Anime Generation ARM64
 
-1. Abra a área de [Releases](https://github.com/playernewdevbr/Anime-Generation/releases).
-2. Selecione a versão desejada.
-3. Baixe o arquivo `.apk` anexado ao Release.
-4. Confirme a instalação seguindo as instruções de [INSTALACAO.md](docs/INSTALACAO.md).
+Edição planejada para dispositivos Android com processadores ARM de 64 bits. ARM64 identifica a arquitetura do processador e não significa, por si só, que o aparelho precisa ser potente. A compatibilidade e os ganhos de otimização ainda serão avaliados.
 
-O histórico de versões será mantido no [CHANGELOG.md](CHANGELOG.md).
+### Anime Generation PC (EXE)
+
+Possível edição futura para computadores, com interface planejada para monitores, teclado e mouse. O desenvolvimento para PC ainda não começou e não há executável disponível.
 
 ## Tecnologias
 
-As tecnologias do aplicativo ainda não foram declaradas publicamente. Quando forem confirmadas, esta seção será atualizada com a versão estável utilizada.
+O repositório não contém código-fonte do aplicativo, portanto a linguagem, os frameworks e as tecnologias de implementação ainda não estão identificados.
 
-Este repositório atualmente utiliza:
+Os arquivos atuais usam **Markdown** para documentação e **SVG** para recursos visuais. Esses formatos não indicam qual tecnologia será usada no aplicativo.
 
-- Markdown para documentação
-- SVG para recursos visuais vetoriais
-- GitHub Releases para distribuição futura
+## Instalação e atualizações
 
-## Requisitos
+Não há aplicativo ou APK oficial disponível neste momento. Não instale arquivos de terceiros que aleguem ser versões do Anime Generation.
 
-### Para usuários
+Quando houver versões oficiais, os downloads e as respectivas notas serão publicados em [Releases](https://github.com/playernewdevbr/Anime-Generation/releases). Para acompanhar novidades:
 
-- Um dispositivo Android compatível
-- Permissão de instalação de aplicativos de fontes externas
-- Espaço suficiente para o arquivo APK e os dados do aplicativo
+1. Acesse a página de [Releases](https://github.com/playernewdevbr/Anime-Generation/releases).
+2. No GitHub, use **Watch** e configure notificações para Releases.
+3. Consulte o [CHANGELOG](CHANGELOG.md) para o histórico de alterações.
 
-Os requisitos mínimos de Android e hardware serão informados em cada Release.
+Os requisitos de sistema e as instruções de instalação serão informados junto às versões publicadas.
 
-### Para desenvolvedores
+## Estrutura do repositório
 
-As instruções específicas dependem da stack final do aplicativo. Não há ferramentas de desenvolvimento declaradas neste repositório até o primeiro código-fonte oficial ser publicado.
+```text
+.
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug-report.yml
+│   │   ├── config.yml
+│   │   └── feature-request.yml
+│   └── PULL_REQUEST_TEMPLATE.md
+├── assets/
+│   ├── banners/
+│   ├── logo/
+│   └── screenshots/
+├── docs/
+│   ├── FAQ.md
+│   ├── FUNCIONALIDADES.md
+│   └── INSTALACAO.md
+├── .gitignore
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── LICENSE
+├── README.md
+└── SECURITY.md
+```
 
-## Instalação
+`assets/logo/` contém a identidade visual; `assets/screenshots/` está reservado para capturas futuras e `assets/banners/` para banners. `docs/` reúne informações de instalação, funcionalidades planejadas e perguntas frequentes. Os arquivos na raiz e em `.github/` orientam o histórico, a contribuição, a segurança e o uso dos templates do projeto.
 
-Consulte o guia completo em [docs/INSTALACAO.md](docs/INSTALACAO.md).
+## Roadmap
 
-Enquanto não houver um APK oficial, não instale pacotes obtidos de fontes não verificadas.
+### Estado atual
 
-## Atualizações
+- Repositório público criado com documentação, templates e recursos visuais.
+- Aplicativo ainda em desenvolvimento; não há código-fonte, versão publicada ou funcionalidades implementadas neste repositório.
 
-- Novas versões aparecerão em [Releases](../../releases).
-- O histórico resumido ficará em [CHANGELOG.md](CHANGELOG.md).
-- Acompanhe o repositório selecionando **Watch > Custom > Releases** no GitHub.
-- Não use versões de terceiros ou links não publicados pela equipe responsável.
+### Etapas planejadas
 
-## Perguntas frequentes
+1. Definir os requisitos funcionais, a experiência e a base técnica do aplicativo.
+2. Desenvolver a primeira experiência para Android e os catálogos de animes e mangás.
+3. Avaliar o acompanhamento de episódios e capítulos e os recursos de interação social.
+4. Implementar e testar favoritos, perfis, comentários, curtidas, personalização e Tier Lists.
+5. Validar compatibilidade e preparar as edições Android Universal e ARM64.
+6. Avaliar a expansão para outras plataformas, incluindo a possível edição PC (EXE).
 
-Consulte [docs/FAQ.md](docs/FAQ.md).
+As etapas são uma direção de trabalho e podem mudar conforme o desenvolvimento.
 
 ## Contribuição
 
-Contribuições são bem-vindas após a publicação do código e das diretrizes técnicas. Leia [CONTRIBUTING.md](CONTRIBUTING.md) antes de enviar qualquer alteração.
+Para acompanhar o projeto, observe as Releases e as Issues deste repositório. Sugestões e relatos podem ser enviados pelos templates disponíveis ao criar uma Issue.
 
-Use os templates em [ISSUE_TEMPLATE](.github/ISSUE_TEMPLATE) para reportar bugs ou solicitar melhorias.
-
-## Segurança
-
-Reporte vulnerabilidades seguindo [SECURITY.md](SECURITY.md). Não publique dados sensíveis em Issues públicas.
-
-## Créditos
-
-- Projeto: **Anime Generation**
-- Identidade visual fornecida pelo mantenedor do projeto
-- Comunidade e colaboradores que participarão do desenvolvimento
+Antes de propor alterações, leia [CONTRIBUTING.md](CONTRIBUTING.md). Como o código do aplicativo ainda não está neste repositório, as contribuições atualmente podem se concentrar em documentação e organização do projeto.
 
 ## Licença
 
-Este repositório está disponibilizado sob a licença [MIT](LICENSE).
+O repositório contém o arquivo [LICENSE](LICENSE), que identifica a licença **MIT**. Consulte o arquivo para ver os termos aplicáveis.
