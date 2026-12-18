@@ -17,6 +17,7 @@ void main() {
     final client = SupabaseClient(
       'https://anime-generation.supabase.co',
       'test-public-key',
+      authOptions: const AuthClientOptions(autoRefreshToken: false),
     );
     await tester.pumpWidget(MaterialApp(home: AuthScreen(client: client)));
     await tester.pump(const Duration(milliseconds: 500));
@@ -36,5 +37,6 @@ void main() {
     expect(find.text('Informe um e-mail válido.'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
+    await client.dispose();
   });
 }
