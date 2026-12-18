@@ -17,18 +17,18 @@ void main() {
       'test-public-key',
     );
     await tester.pumpWidget(AnimeGenerationApp(client: client));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Entrar'), findsOneWidget);
     expect(find.text('Esqueci minha senha'), findsOneWidget);
     await tester.tap(find.text('Ainda não tem uma conta? Cadastre-se'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Criar conta'), findsOneWidget);
     expect(find.text('Nome de exibição'), findsOneWidget);
     expect(find.text('Confirme a senha'), findsOneWidget);
     await tester.tap(find.text('Criar conta'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Informe pelo menos 2 caracteres.'), findsOneWidget);
     expect(find.text('Informe um e-mail válido.'), findsOneWidget);
