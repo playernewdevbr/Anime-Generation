@@ -1,25 +1,27 @@
 # Funcionalidades
 
-Este documento reserva a estrutura oficial para os recursos do Anime Generation.
+## Disponíveis no código atual
 
-Nenhuma funcionalidade é publicada até que tenha sido confirmada pela equipe responsável e esteja disponível em uma versão oficial.
+- Cadastro e login com e-mail e senha via Supabase Auth.
+- Recuperação de senha por e-mail, quando configurada no projeto.
+- Sessão persistente e opção de sair.
+- Catálogo comunitário de títulos adicionados manualmente.
+- Pesquisa local no catálogo carregado.
+- Lista pessoal, favoritos e Tier List privados para cada conta e título.
+- Perfil com nome de exibição sincronizado.
+- Comentários e curtidas compartilhados entre usuários autenticados.
+- Exclusão dos próprios títulos; comentários associados são removidos pelo banco.
+- Interface adaptável a celular e desktop.
 
-## Como as versões serão documentadas
+As operações usam tabelas com Row Level Security. Cada conta só altera o próprio perfil, status pessoal dos títulos, títulos que publicou e curtidas; os itens do catálogo, nomes de exibição e comentários são visíveis aos usuários autenticados.
 
-Cada Release deve informar os recursos que realmente fazem parte daquela versão.
+## Ainda não implementadas
 
-### Recursos principais
+- Catálogo de metadados mantido por uma API externa.
+- Capas e imagens de animes e mangás.
+- Acompanhamento de episódios e capítulos.
+- Moderação e denúncia de conteúdo.
+- Upload de avatar e mais opções de personalização.
+- Notificações e suporte a plataformas além de Android e Windows.
 
-> Esta lista será preenchida após a confirmação dos recursos oficiais.
-
-### Recursos em acesso limitado
-
-> Recursos dependentes de configuração externa deverão ser descritos somente após serem validados.
-
-### Recursos futuros
-
-> Ideias ainda não implementadas não serão apresentadas como disponíveis.
-
-## Capturas de tela
-
-As imagens oficiais devem ser colocadas em `assets/screenshots/` e exibidas no README. Não use imagens de terceiros sem autorização.
+O aplicativo não hospeda nem distribui episódios, capítulos ou streaming.

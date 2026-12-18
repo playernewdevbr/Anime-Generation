@@ -3,11 +3,13 @@ name: Build applications
 on:
   push:
     branches: [main]
+    tags: ["v*"]
     paths:
       - ".github/workflows/build-app.yml"
       - "analysis_options.yaml"
       - "lib/**"
       - "pubspec.yaml"
+      - "supabase/migrations/**"
       - "test/**"
   workflow_dispatch:
 
@@ -18,6 +20,13 @@ jobs:
   android:
     name: Android ${{ matrix.edition }}
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     strategy:
       fail-fast: false
       matrix:
@@ -51,19 +60,97 @@ jobs:
           cp -R "$GITHUB_WORKSPACE/lib" "$app/lib"
           cp -R "$GITHUB_WORKSPACE/test" "$app/test"
           cd "$app"
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text()
+          marker = "    <application"
+          if marker not in content:
+              raise SystemExit("Android manifest has no application element")
+          content = re.sub(
+              r'android:label="[^"]+"',
+              'android:label="Anime Generation"',
+              content,
+              count=1,
+          )
+          content = content.replace(
+              marker,
+              '    <uses-permission android:name="android.permission.INTERNET" />\n'
+              + marker,
+              1,
+          )
+          manifest.write_text(content)
+          PY
           flutter pub get
           flutter test
+          flutter analyze
 
-      - name: Build APK
+      - name: Configure Android release signing
+        if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         run: |
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Configure ANDROID_KEYSTORE_BASE64 before creating a release tag."; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Configure ANDROID_KEYSTORE_PASSWORD before creating a release tag."; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "Configure ANDROID_KEY_ALIAS before creating a release tag."; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "Configure ANDROID_KEY_PASSWORD before creating a release tag."; exit 1; }
+          keystore="$RUNNER_TEMP/anime-generation-release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          echo "ANDROID_KEYSTORE_PATH=$keystore" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP/anime_generation"
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          gradle_file = Path("android/app/build.gradle.kts")
+          content = gradle_file.read_text()
+          release_signing = """
+              signingConfigs {
+                  create("release") {
+                      storeFile = file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                      storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+          """
+          if "signingConfigs {" not in content:
+              content, replacements = re.subn(
+                  r"(android\s*\{)",
+                  r"\1\n" + release_signing,
+                  content,
+                  count=1,
+              )
+              if replacements != 1:
+                  raise SystemExit("Could not configure Android signing.")
+          content, replacements = re.subn(
+              r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
+              'signingConfig = signingConfigs.getByName("release")',
+              content,
+              count=1,
+          )
+          if replacements != 1:
+              raise SystemExit("Could not replace the default debug signing config.")
+          gradle_file.write_text(content)
+          PY
+
+      - name: Build APK
+        if: env.SUPABASE_URL != '' && env.SUPABASE_ANON_KEY != ''
+        shell: bash
+        run: |
+          test -n "$SUPABASE_URL" || { echo "Configure the SUPABASE_URL repository secret."; exit 1; }
+          test -n "$SUPABASE_ANON_KEY" || { echo "Configure the SUPABASE_ANON_KEY repository secret."; exit 1; }
           cd "$RUNNER_TEMP/anime_generation"
           flutter build apk --release \
             --target-platform "${{ matrix.target-platform }}" \
-            --build-name 0.1.0 \
-            --build-number 1
+            --build-name 0.2.0 \
+            --build-number 2 \
+            --dart-define="SUPABASE_URL=$SUPABASE_URL" \
+            --dart-define="SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY"
 
       - name: Upload APK
+        if: env.SUPABASE_URL != '' && env.SUPABASE_ANON_KEY != ''
         uses: actions/upload-artifact@v4
         with:
           name: anime-generation-${{ matrix.edition }}-apk
@@ -73,6 +160,9 @@ jobs:
   windows:
     name: Windows desktop
     runs-on: windows-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -91,22 +181,73 @@ jobs:
           Remove-Item "$app\lib", "$app\test" -Recurse -Force
           Copy-Item "$env:GITHUB_WORKSPACE\lib" "$app\lib" -Recurse
           Copy-Item "$env:GITHUB_WORKSPACE\test" "$app\test" -Recurse
+          $runnerSources = Get-ChildItem "$app\windows\runner" -Filter *.cpp
+          foreach ($source in $runnerSources) {
+            $content = Get-Content $source.FullName -Raw
+            $content = $content.Replace('L"anime_generation"', 'L"Anime Generation"')
+            Set-Content $source.FullName $content
+          }
           Set-Location $app
           flutter pub get
           flutter test
+          flutter analyze
 
       - name: Build Windows application
+        if: env.SUPABASE_URL != '' && env.SUPABASE_ANON_KEY != ''
         shell: pwsh
         run: |
+          if ([string]::IsNullOrWhiteSpace($env:SUPABASE_URL)) { throw "Configure the SUPABASE_URL repository secret." }
+          if ([string]::IsNullOrWhiteSpace($env:SUPABASE_ANON_KEY)) { throw "Configure the SUPABASE_ANON_KEY repository secret." }
           $app = Join-Path $env:RUNNER_TEMP "anime_generation"
           Set-Location $app
-          flutter build windows --release
+          flutter build windows --release `
+            --build-name 0.2.0 `
+            --build-number 2 `
+            --dart-define="SUPABASE_URL=$env:SUPABASE_URL" `
+            --dart-define="SUPABASE_ANON_KEY=$env:SUPABASE_ANON_KEY"
           $release = Join-Path $app "build\windows\x64\runner\Release"
           Compress-Archive -Path "$release\*" -DestinationPath "$env:GITHUB_WORKSPACE\anime-generation-pc.zip" -Force
 
       - name: Upload Windows package
+        if: env.SUPABASE_URL != '' && env.SUPABASE_ANON_KEY != ''
         uses: actions/upload-artifact@v4
         with:
           name: anime-generation-pc-windows
           path: anime-generation-pc.zip
           if-no-files-found: error
+
+  publish:
+    name: Publish prerelease
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download platform packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: anime-generation-*
+          path: release-assets
+
+      - name: Verify all platform packages exist
+        shell: bash
+        run: |
+          test -f release-assets/anime-generation-universal-apk/app-release.apk || { echo "Universal APK missing. Configure Supabase secrets and rerun the tag."; exit 1; }
+          test -f release-assets/anime-generation-arm64-apk/app-release.apk || { echo "ARM64 APK missing. Configure Supabase secrets and rerun the tag."; exit 1; }
+          test -f release-assets/anime-generation-pc-windows/anime-generation-pc.zip || { echo "Windows package missing. Configure Supabase secrets and rerun the tag."; exit 1; }
+
+      - name: Publish GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          gh release create "$TAG" \
+            "release-assets/anime-generation-universal-apk/app-release.apk#Anime-Generation-Universal.apk" \
+            "release-assets/anime-generation-arm64-apk/app-release.apk#Anime-Generation-ARM64.apk" \
+            "release-assets/anime-generation-pc-windows/anime-generation-pc.zip#Anime-Generation-PC-Windows.zip" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Anime Generation $TAG" \
+            --prerelease \
+            --notes "Versão de pré-lançamento para testes. Leia as notas e requisitos antes da instalação. Builds Android assinados e pacote Windows x64."

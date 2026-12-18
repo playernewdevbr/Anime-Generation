@@ -4,12 +4,14 @@ Obrigado pelo interesse em contribuir com o **Anime Generation**.
 
 ## Antes de começar
 
-Este repositório ainda não possui código-fonte ou regras técnicas específicas. Por isso:
+O aplicativo usa Flutter e Supabase. Antes de começar:
 
 1. Procure uma Issue existente antes de abrir outra.
 2. Explique claramente o problema ou a melhoria proposta.
-3. Não envie código ou arquivos APK não solicitados.
-4. Não inclua credenciais, dados pessoais ou informações privadas.
+3. Configure Flutter stable para executar e testar o aplicativo.
+4. Configure um projeto Supabase de desenvolvimento conforme [docs/SUPABASE.md](docs/SUPABASE.md).
+5. Não inclua credenciais, dados pessoais ou informações privadas.
+6. Não envie arquivos APK, executáveis ou keystores.
 
 ## Tipos de contribuição
 
@@ -36,6 +38,10 @@ Use o template de solicitação de recurso e descreva:
 ### Documentação
 
 Correções de texto, links e organização podem ser propostas por Pull Request. Preserve o tom claro e técnico.
+
+## Validar mudanças no app
+
+Execute `flutter pub get` e `flutter test`. Mudanças no esquema do backend devem incluir uma migration SQL com políticas RLS; não desative RLS para facilitar testes.
 
 ## Pull Requests
 

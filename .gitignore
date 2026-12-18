@@ -30,6 +30,7 @@ Thumbs.db
 *.log
 *.jks
 *.keystore
+*.p12
 keystore.properties
 .env
 .env.*

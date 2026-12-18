@@ -1,39 +1,40 @@
 import 'package:anime_generation/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
-  testWidgets('shows the app shell and explains session-only data',
-      (tester) async {
+  testWidgets('requires backend config before showing the app', (tester) async {
     await tester.pumpWidget(const AnimeGenerationApp());
 
-    expect(find.text('Anime Generation'), findsOneWidget);
-    expect(find.text('Seu espaço para animes e mangás'), findsOneWidget);
-    expect(
-      find.text(
-        'Versão inicial: os dados ficam apenas nesta sessão e não são sincronizados.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Configuração necessária'), findsOneWidget);
+    expect(find.textContaining('SUPABASE_URL'), findsOneWidget);
   });
 
-  testWidgets('allows adding a title to the local anime catalog',
-      (tester) async {
-    await tester.pumpWidget(const AnimeGenerationApp());
-
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Animes'),
-      ),
+  testWidgets('shows sign in and registration forms', (tester) async {
+    final client = SupabaseClient(
+      'https://anime-generation.supabase.co',
+      'test-public-key',
+      authOptions: const AuthClientOptions(persistSession: false),
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Adicionar título'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, 'Título de teste');
-    await tester.tap(find.text('Adicionar'));
+    await tester.pumpWidget(AnimeGenerationApp(client: client));
     await tester.pumpAndSettle();
 
-    expect(find.text('Título de teste'), findsOneWidget);
+    expect(find.text('Entrar'), findsOneWidget);
+    expect(find.text('Esqueci minha senha'), findsOneWidget);
+    await tester.tap(find.text('Ainda não tem uma conta? Cadastre-se'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Criar conta'), findsOneWidget);
+    expect(find.text('Nome de exibição'), findsOneWidget);
+    expect(find.text('Confirme a senha'), findsOneWidget);
+    await tester.tap(find.text('Criar conta'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Informe pelo menos 2 caracteres.'), findsOneWidget);
+    expect(find.text('Informe um e-mail válido.'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await client.dispose();
   });
 }

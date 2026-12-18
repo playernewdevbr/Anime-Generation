@@ -1,24 +1,59 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-void main() {
-  runApp(const AnimeGenerationApp());
-}
+import 'auth_gate.dart';
+import 'data/app_store.dart';
+import 'data/models.dart';
 
-class AnimeGenerationApp extends StatefulWidget {
-  const AnimeGenerationApp({super.key});
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final supabaseUrl = const String.fromEnvironment('SUPABASE_URL');
+  final supabasePublishableKey =
+      const String.fromEnvironment('SUPABASE_ANON_KEY');
+  SupabaseClient? client;
 
-  @override
-  State<AnimeGenerationApp> createState() => _AnimeGenerationAppState();
-}
-
-class _AnimeGenerationAppState extends State<AnimeGenerationApp> {
-  final AppStore _store = AppStore();
-
-  @override
-  void dispose() {
-    _store.dispose();
-    super.dispose();
+  if (supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty) {
+    await Supabase.initialize(
+      url: supabaseUrl,
+      publishableKey: supabasePublishableKey,
+    );
+    client = Supabase.instance.client;
   }
+
+  runApp(AnimeGenerationApp(client: client));
+}
+
+Future<void> _runStoreAction(
+  BuildContext context,
+  Future<void> Function() action,
+) async {
+  try {
+    await action();
+  } on AuthException catch (error) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message)),
+      );
+    }
+  } on PostgrestException catch (error) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Falha ao salvar: ${error.message}')),
+      );
+    }
+  } on Exception catch (error) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Não foi possível concluir: $error')),
+      );
+    }
+  }
+}
+
+class AnimeGenerationApp extends StatelessWidget {
+  const AnimeGenerationApp({this.client, super.key});
+
+  final SupabaseClient? client;
 
   @override
   Widget build(BuildContext context) {
@@ -58,88 +93,13 @@ class _AnimeGenerationAppState extends State<AnimeGenerationApp> {
           ),
         ),
       ),
-      home: AppShell(store: _store),
+      home: client == null
+          ? const BackendSetupScreen()
+          : AuthGate(
+              client: client!,
+              appBuilder: (store) => AppShell(store: store),
+            ),
     );
-  }
-}
-
-enum MediaType { anime, manga }
-
-class MediaEntry {
-  MediaEntry({
-    required this.title,
-    required this.type,
-    required this.id,
-  });
-
-  final String id;
-  final String title;
-  final MediaType type;
-  bool isFavorite = false;
-  String? tier;
-  final List<MediaComment> comments = [];
-}
-
-class MediaComment {
-  MediaComment(this.text);
-
-  final String text;
-  bool isLiked = false;
-}
-
-class AppStore extends ChangeNotifier {
-  final List<MediaEntry> entries = [];
-  String profileName = 'Visitante';
-
-  bool addEntry(String title, MediaType type) {
-    final normalizedTitle = title.trim();
-    if (normalizedTitle.isEmpty ||
-        entries.any(
-          (entry) =>
-              entry.type == type &&
-              entry.title.toLowerCase() == normalizedTitle.toLowerCase(),
-        )) {
-      return false;
-    }
-
-    entries.add(
-      MediaEntry(
-        id: DateTime.now().microsecondsSinceEpoch.toString(),
-        title: normalizedTitle,
-        type: type,
-      ),
-    );
-    notifyListeners();
-    return true;
-  }
-
-  void toggleFavorite(MediaEntry entry) {
-    entry.isFavorite = !entry.isFavorite;
-    notifyListeners();
-  }
-
-  void setTier(MediaEntry entry, String? tier) {
-    entry.tier = tier;
-    notifyListeners();
-  }
-
-  void addComment(MediaEntry entry, String text) {
-    final comment = text.trim();
-    if (comment.isEmpty) return;
-    entry.comments.insert(0, MediaComment(comment));
-    notifyListeners();
-  }
-
-  void toggleCommentLike(MediaComment comment) {
-    comment.isLiked = !comment.isLiked;
-    notifyListeners();
-  }
-
-  void setProfileName(String value) {
-    final name = value.trim();
-    if (name.isEmpty) return;
-    profileName = name;
-    notifyListeners();
   }
 }
 
@@ -154,6 +114,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
+  bool _isLoading = true;
 
   static const _destinations = <NavigationDestination>[
     NavigationDestination(
@@ -183,6 +144,14 @@ class _AppShellState extends State<AppShell> {
     ),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    widget.store.load().whenComplete(() {
+      if (mounted) setState(() => _isLoading = false);
+    });
+  }
+
   Widget _selectedScreen() {
     return switch (_selectedIndex) {
       0 => HomeScreen(
@@ -203,18 +172,81 @@ class _AppShellState extends State<AppShell> {
       builder: (context) => AddEntryDialog(type: type),
     );
     if (title == null || !mounted) return;
-    final success = widget.store.addEntry(title, type);
-    if (!success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Esse título já está no seu catálogo.')),
-      );
-    }
+    await _runStoreAction(context, () async {
+      final success = await widget.store.addEntry(title, type);
+      if (!success && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Informe um título novo e válido.')),
+        );
+      }
+    });
+  }
+
+  Future<void> _deleteEntry(MediaEntry entry) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remover título'),
+        content: Text('Deseja remover "${entry.title}" e seus comentários?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Remover'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _runStoreAction(context, () => widget.store.deleteEntry(entry));
   }
 
   @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.sizeOf(context).width >= 850;
     final canAdd = _selectedIndex == 1 || _selectedIndex == 2;
+
+    if (_isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (widget.store.loadError != null) {
+      return Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.cloud_off_outlined, size: 44),
+                const SizedBox(height: 12),
+                const Text('Não foi possível carregar seus dados.'),
+                const SizedBox(height: 8),
+                Text(
+                  widget.store.loadError!,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () async {
+                    setState(() => _isLoading = true);
+                    await widget.store.load();
+                    if (mounted) setState(() => _isLoading = false);
+                  },
+                  child: const Text('Tentar novamente'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -290,11 +322,12 @@ class HomeScreen extends StatelessWidget {
     return AnimatedBuilder(
       animation: store,
       builder: (context, _) {
+        final myEntries = store.entries.where((entry) => entry.isInMyList);
         final animeCount =
-            store.entries.where((entry) => entry.type == MediaType.anime).length;
+            myEntries.where((entry) => entry.type == MediaType.anime).length;
         final mangaCount =
-            store.entries.where((entry) => entry.type == MediaType.manga).length;
-        final favorites = store.entries.where((entry) => entry.isFavorite).length;
+            myEntries.where((entry) => entry.type == MediaType.manga).length;
+        final favorites = myEntries.where((entry) => entry.isFavorite).length;
 
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -322,7 +355,7 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Versão inicial: os dados ficam apenas nesta sessão e não são sincronizados.',
+                        'Sua lista, seu perfil e suas interações são salvos na sua conta.',
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ),
@@ -515,10 +548,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   ? _EmptyState(
                       icon: Icons.library_add_outlined,
                       title: _query.isEmpty
-                          ? 'Seu catálogo está vazio'
+                          ? 'Nenhum título encontrado'
                           : 'Nenhum título encontrado',
                       message: _query.isEmpty
-                          ? 'Adicione títulos manualmente. Nenhum catálogo externo está conectado.'
+                          ? 'Adicione o primeiro título à lista pública.'
                           : 'Tente outra busca ou adicione um novo título.',
                     )
                   : ListView.separated(
@@ -532,8 +565,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             title: Text(entry.title),
                             subtitle: Text(
                               entry.tier == null
-                                  ? 'Adicionado ao seu catálogo'
-                                  : 'Tier ${entry.tier}',
+                                  ? 'Por ${entry.ownerName}'
+                                  : 'Por ${entry.ownerName} · Tier ${entry.tier}',
                             ),
                             leading: CircleAvatar(
                               backgroundColor: const Color(0xFF1E3A5F),
@@ -544,21 +577,69 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 color: const Color(0xFF93C5FD),
                               ),
                             ),
-                            trailing: IconButton(
-                              tooltip: entry.isFavorite
-                                  ? 'Remover dos favoritos'
-                                  : 'Adicionar aos favoritos',
-                              icon: Icon(
-                                entry.isFavorite
-                                    ? Icons.favorite
-                                    : Icons.favorite_border,
-                                color: entry.isFavorite
-                                    ? const Color(0xFF60A5FA)
-                                    : null,
-                              ),
-                              onPressed: () =>
-                                  widget.store.toggleFavorite(entry),
-                            ),
+                            trailing: entry.isInMyList
+                                ? Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        tooltip: entry.isFavorite
+                                            ? 'Remover dos favoritos'
+                                            : 'Adicionar aos favoritos',
+                                        icon: Icon(
+                                          entry.isFavorite
+                                              ? Icons.favorite
+                                              : Icons.favorite_border,
+                                          color: entry.isFavorite
+                                              ? const Color(0xFF60A5FA)
+                                              : null,
+                                        ),
+                                        onPressed: () => _runStoreAction(
+                                          context,
+                                          () => widget.store
+                                              .toggleFavorite(entry),
+                                        ),
+                                      ),
+                                      PopupMenuButton<String>(
+                                        tooltip: 'Opções do título',
+                                        onSelected: (value) {
+                                          if (value == 'remove') {
+                                            _runStoreAction(
+                                              context,
+                                              () => widget.store
+                                                  .setInMyList(entry, false),
+                                            );
+                                          } else if (value == 'delete') {
+                                            _deleteEntry(entry);
+                                          }
+                                        },
+                                        itemBuilder: (context) => [
+                                          const PopupMenuItem(
+                                            value: 'remove',
+                                            child: Text('Remover da minha lista'),
+                                          ),
+                                          if (entry.ownerId ==
+                                              widget.store.user.id)
+                                            const PopupMenuItem(
+                                              value: 'delete',
+                                              child: Text(
+                                                'Remover da comunidade',
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ],
+                                  )
+                                : IconButton(
+                                    tooltip: 'Adicionar à minha lista',
+                                    icon: const Icon(Icons.playlist_add),
+                                    onPressed: () => _runStoreAction(
+                                      context,
+                                      () => widget.store.setInMyList(
+                                        entry,
+                                        true,
+                                      ),
+                                    ),
+                                  ),
                             onTap: () => showDialog<void>(
                               context: context,
                               builder: (_) => EntryDetailsDialog(
@@ -614,7 +695,7 @@ class _AddEntryDialogState extends State<AddEntryDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context, false),
+          onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),
         ),
         FilledButton(
@@ -674,41 +755,71 @@ class _EntryDetailsDialogState extends State<EntryDetailsDialog> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    entry.type == MediaType.anime ? 'Anime' : 'Mangá',
+                    entry.ownerId == widget.store.user.id
+                        ? 'Seu título'
+                        : 'Adicionado por ${entry.ownerName}',
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           color: const Color(0xFF93C5FD),
                         ),
                   ),
                   const SizedBox(height: 18),
-                  DropdownButtonFormField<String>(
-                    value: entry.tier ?? '',
-                    decoration: const InputDecoration(labelText: 'Tier List'),
-                    items: const [
-                      DropdownMenuItem(value: '', child: Text('Sem classificação')),
-                      DropdownMenuItem(value: 'S', child: Text('Tier S')),
-                      DropdownMenuItem(value: 'A', child: Text('Tier A')),
-                      DropdownMenuItem(value: 'B', child: Text('Tier B')),
-                      DropdownMenuItem(value: 'C', child: Text('Tier C')),
-                      DropdownMenuItem(value: 'D', child: Text('Tier D')),
-                    ],
-                    onChanged: (value) => widget.store.setTier(
-                      entry,
-                      value == null || value.isEmpty ? null : value,
+                  if (entry.isInMyList) ...[
+                    OutlinedButton.icon(
+                      onPressed: () => _runStoreAction(
+                        context,
+                        () => widget.store.setInMyList(entry, false),
+                      ),
+                      icon: const Icon(Icons.playlist_remove),
+                      label: const Text('Remover da minha lista'),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  OutlinedButton.icon(
-                    onPressed: () => widget.store.toggleFavorite(entry),
-                    icon: Icon(
-                      entry.isFavorite ? Icons.favorite : Icons.favorite_border,
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      initialValue: entry.tier ?? '',
+                      decoration: const InputDecoration(labelText: 'Tier List'),
+                      items: const [
+                        DropdownMenuItem(value: '', child: Text('Sem classificação')),
+                        DropdownMenuItem(value: 'S', child: Text('Tier S')),
+                        DropdownMenuItem(value: 'A', child: Text('Tier A')),
+                        DropdownMenuItem(value: 'B', child: Text('Tier B')),
+                        DropdownMenuItem(value: 'C', child: Text('Tier C')),
+                        DropdownMenuItem(value: 'D', child: Text('Tier D')),
+                      ],
+                      onChanged: (value) => _runStoreAction(
+                        context,
+                        () => widget.store.setTier(
+                          entry,
+                          value == null || value.isEmpty ? null : value,
+                        ),
+                      ),
                     ),
-                    label: Text(
-                      entry.isFavorite ? 'Favorito' : 'Adicionar aos favoritos',
+                    const SizedBox(height: 14),
+                    OutlinedButton.icon(
+                      onPressed: () => _runStoreAction(
+                        context,
+                        () => widget.store.toggleFavorite(entry),
+                      ),
+                      icon: Icon(
+                        entry.isFavorite ? Icons.favorite : Icons.favorite_border,
+                      ),
+                      label: Text(
+                        entry.isFavorite ? 'Favorito' : 'Adicionar aos favoritos',
+                      ),
                     ),
-                  ),
+                  ],
+                  if (!entry.isInMyList) ...[
+                    FilledButton.icon(
+                      onPressed: () => _runStoreAction(
+                        context,
+                        () => widget.store.setInMyList(entry, true),
+                      ),
+                      icon: const Icon(Icons.playlist_add),
+                      label: const Text('Adicionar à minha lista'),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   const Divider(height: 32),
                   Text(
-                    'Comentários desta sessão',
+                    'Comentários',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 10),
@@ -717,14 +828,14 @@ class _EntryDetailsDialogState extends State<EntryDetailsDialog> {
                     minLines: 1,
                     maxLines: 3,
                     decoration: InputDecoration(
-                      hintText: 'Escreva um comentário local',
+                      hintText: 'Escreva um comentário',
                       suffixIcon: IconButton(
                         tooltip: 'Publicar comentário',
                         icon: const Icon(Icons.send),
-                        onPressed: _addComment,
+                        onPressed: () => _runStoreAction(context, _addComment),
                       ),
                     ),
-                    onSubmitted: (_) => _addComment(),
+                    onSubmitted: (_) => _runStoreAction(context, _addComment),
                   ),
                   if (entry.comments.isEmpty)
                     const Padding(
@@ -736,13 +847,15 @@ class _EntryDetailsDialogState extends State<EntryDetailsDialog> {
                       (comment) => ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(comment.text),
-                        subtitle: const Text('Visível somente nesta sessão'),
+                        subtitle: Text('Por ${comment.authorName}'),
                         trailing: IconButton(
                           tooltip: comment.isLiked
                               ? 'Remover curtida'
                               : 'Curtir comentário',
-                          onPressed: () =>
-                              widget.store.toggleCommentLike(comment),
+                          onPressed: () => _runStoreAction(
+                            context,
+                            () => widget.store.toggleCommentLike(comment),
+                          ),
                           icon: Icon(
                             comment.isLiked
                                 ? Icons.thumb_up
@@ -769,8 +882,8 @@ class _EntryDetailsDialogState extends State<EntryDetailsDialog> {
     );
   }
 
-  void _addComment() {
-    widget.store.addComment(widget.entry, _commentController.text);
+  Future<void> _addComment() async {
+    await widget.store.addComment(widget.entry, _commentController.text);
     _commentController.clear();
   }
 }
@@ -785,7 +898,9 @@ class TierListScreen extends StatelessWidget {
     return AnimatedBuilder(
       animation: store,
       builder: (context, _) {
-        final ranked = store.entries.where((entry) => entry.tier != null).toList()
+        final ranked = store.entries
+            .where((entry) => entry.isInMyList && entry.tier != null)
+            .toList()
           ..sort((a, b) => a.tier!.compareTo(b.tier!));
 
         return ListView(
@@ -799,7 +914,7 @@ class TierListScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Classifique seus títulos pelo detalhe de cada item. A lista é local a esta sessão.',
+              'Classifique seus títulos no catálogo. Sua lista é sincronizada com sua conta.',
             ),
             const SizedBox(height: 18),
             if (ranked.isEmpty)
@@ -890,7 +1005,9 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
     controller.dispose();
-    if (name != null) store.setProfileName(name);
+    if (name != null) {
+      await _runStoreAction(context, () => store.setProfileName(name));
+    }
   }
 
   @override
@@ -898,8 +1015,9 @@ class ProfileScreen extends StatelessWidget {
     return AnimatedBuilder(
       animation: store,
       builder: (context, _) {
-        final favorites = store.entries.where((entry) => entry.isFavorite).length;
-        final ranked = store.entries.where((entry) => entry.tier != null).length;
+        final myEntries = store.entries.where((entry) => entry.isInMyList);
+        final favorites = myEntries.where((entry) => entry.isFavorite).length;
+        final ranked = myEntries.where((entry) => entry.tier != null).length;
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
           children: [
@@ -930,7 +1048,7 @@ class ProfileScreen extends StatelessWidget {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 6),
-                    const Text('Perfil local, sem conta ou sincronização'),
+                    Text(store.user.email ?? 'Conta Anime Generation'),
                     const SizedBox(height: 14),
                     OutlinedButton.icon(
                       onPressed: () => _editName(context),
@@ -960,8 +1078,15 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            const Text(
-              'Este protótipo não cria contas e não envia dados para servidores. As informações são apagadas ao encerrar o aplicativo.',
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.logout),
+                title: const Text('Sair da conta'),
+                onTap: () => _runStoreAction(
+                  context,
+                  () => store.client.auth.signOut(),
+                ),
+              ),
             ),
           ],
         );

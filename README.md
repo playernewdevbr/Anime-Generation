@@ -5,95 +5,91 @@
 </p>
 
 <p align="center">
-  <strong>Um projeto de entretenimento para fãs de animes e mangás.</strong>
+  <strong>Seu espaço para descobrir, organizar e compartilhar animes e mangás.</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/playernewdevbr/Anime-Generation/releases"><img alt="Versão" src="https://img.shields.io/badge/prot%C3%B3tipo-0.1.0-6b7280"></a>
+  <a href="https://github.com/playernewdevbr/Anime-Generation/releases"><img alt="Status da versão" src="https://img.shields.io/badge/vers%C3%A3o-0.2.0%20em%20prepara%C3%A7%C3%A3o-6b7280"></a>
   <a href="https://github.com/playernewdevbr/Anime-Generation/releases"><img alt="Plataformas" src="https://img.shields.io/badge/plataformas-Android%20%7C%20Windows-2563eb"></a>
   <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-black"></a>
 </p>
 
 ## Apresentação
 
-O **Anime Generation** é um aplicativo de entretenimento voltado a pessoas que acompanham animes e mangás. O primeiro protótipo já está no repositório, com uma interface Flutter para organizar títulos e experimentar recursos sociais localmente.
+O **Anime Generation** é um aplicativo de entretenimento para fãs de animes e mangás. Com um projeto Supabase configurado, permite criar uma conta, explorar um catálogo comunitário, organizar títulos e interagir com comentários.
 
-O desenvolvimento está em andamento. O protótipo não é uma versão oficial: ainda não tem catálogo online, contas de usuário, sincronização ou dados persistentes.
+O aplicativo está em desenvolvimento. Os APKs e o pacote Windows só serão anunciados como versões oficiais quando publicados em uma Release deste repositório.
 
 ## Sobre o projeto
 
-O objetivo é criar um espaço para explorar títulos, acompanhar episódios e capítulos e interagir com outros fãs por meio de favoritos, perfis, comentários, curtidas e Tier Lists. Nesta primeira etapa, os títulos são inseridos manualmente e as interações são mantidas somente na memória durante a sessão.
+O Android é a plataforma inicial. O projeto também prepara uma edição Windows para computadores; outras plataformas poderão ser avaliadas futuramente.
 
-O **Android é a plataforma inicial**. A mesma base Flutter também prepara uma edição para Windows. Ainda não há APK ou executável oficial publicado.
+As contas e os dados são gerenciados pelo Supabase. Títulos adicionados aparecem no catálogo para usuários autenticados. Favoritos e classificações são privados por conta; comentários e curtidas são compartilhados entre as contas.
 
 ## Funcionalidades
 
-| Recurso | Estado no protótipo |
+| Recurso | Estado atual |
 | --- | --- |
-| Catálogos de animes e mangás | Cadastro manual local; sem catálogo ou busca online |
-| Episódios e capítulos | Planejado; ainda não implementado |
-| Favoritos | Funcional durante a sessão |
-| Tier List | Classificação local por título durante a sessão |
-| Perfis de usuários | Nome de exibição local; sem conta ou autenticação |
-| Comentários e curtidas | Interações locais não compartilhadas |
-| Personalização de perfil | Edição local do nome de exibição |
+| Cadastro, login e sessão persistente | Integrado ao Supabase Auth |
+| Recuperação de senha | Envio de e-mail pelo Supabase; o projeto precisa configurar o provedor de e-mail e URLs |
+| Catálogos de animes e mangás | Catálogo comunitário com cadastro manual e busca por título |
+| Favoritos | Salvos privadamente por conta para qualquer título do catálogo |
+| Tier List | Classificação privada S, A, B, C e D por conta |
+| Perfis | Nome de exibição editável e sincronizado |
+| Comentários e curtidas | Compartilhados entre contas autenticadas |
+| Episódios e capítulos | Ainda não implementado |
+| Fonte externa de dados e imagens | Ainda não integrada |
+
+O projeto não disponibiliza episódios, capítulos, streaming nem conteúdo protegido. O catálogo é composto pelos títulos adicionados pela comunidade.
 
 ## Edições
 
-O fluxo de build está configurado em [build-app.yml](.github/workflows/build-app.yml). Ele produz artefatos de validação no GitHub Actions após um build bem-sucedido. Os artefatos de Actions não são Releases oficiais.
+O mesmo código Flutter é preparado para três pacotes. Builds do GitHub Actions são artefatos temporários; não são Releases oficiais.
 
-### Anime Generation Universal
+| Edição | Alvo | Detalhes |
+| --- | --- | --- |
+| Anime Generation Universal | Android | APK para ARM, ARM64 e x86_64; recomendado para a maioria dos dispositivos compatíveis |
+| Anime Generation ARM64 | Android | APK dedicado a processadores ARM de 64 bits; isso não significa que o aparelho precisa ser potente |
+| Anime Generation PC | Windows x64 | ZIP com o `.exe` e as bibliotecas necessárias; o executável não deve ser separado do pacote |
 
-APK Android planejado para reunir suporte a ARM, ARM64 e x86_64 em um pacote, visando a maior variedade possível de celulares. É a edição recomendada para a maioria dos usuários. A compatibilidade ainda precisa ser validada em dispositivos reais.
-
-### Anime Generation ARM64
-
-APK Android separado para dispositivos ARM de 64 bits. ARM64 identifica a arquitetura do processador e não significa que o aparelho precisa ser potente.
-
-### Anime Generation PC (EXE)
-
-Edição Windows x64 com interface adaptável a monitores, teclado e mouse. O build do Windows gera um pacote ZIP com o `.exe` e os arquivos necessários para execução; não há executável oficial publicado no momento.
+**Downloads oficiais:** ainda não há uma Release publicada. Quando disponíveis, os arquivos serão anexados à página de [Releases](https://github.com/playernewdevbr/Anime-Generation/releases).
 
 ## Tecnologias
 
-| Tecnologia | Uso identificado |
+| Tecnologia | Uso |
 | --- | --- |
-| Flutter | Interface e base multiplataforma do aplicativo |
+| Flutter | Interface e builds Android/Windows |
 | Dart | Implementação do aplicativo |
-| Markdown e SVG | Documentação e recursos visuais do repositório |
+| Supabase Flutter | Autenticação, sessão e acesso ao backend |
+| Supabase Auth e Postgres | Contas e sincronização de dados com políticas RLS |
+| GitHub Actions | Testes e builds de validação e Release |
 
-## Instalação e atualizações
+## Configuração e execução
 
-Não há APK nem executável oficial disponível neste momento. Não instale arquivos de terceiros que aleguem ser versões do Anime Generation.
+### Backend
 
-Downloads oficiais serão publicados em [Releases](https://github.com/playernewdevbr/Anime-Generation/releases). Para acompanhar novidades:
+Crie um projeto Supabase e execute a migration [`supabase/migrations/202612180001_initial_schema.sql`](supabase/migrations/202612180001_initial_schema.sql). Configure o provedor de e-mail para confirmar novas contas e enviar redefinições de senha. O guia completo está em [docs/SUPABASE.md](docs/SUPABASE.md).
 
-1. Acesse a página de [Releases](https://github.com/playernewdevbr/Anime-Generation/releases).
-2. No GitHub, use **Watch** e configure notificações para Releases.
-3. Consulte o [CHANGELOG](CHANGELOG.md) para o histórico de alterações.
+### Executar localmente
 
-Para executar e compilar a partir do código, instale Flutter stable e gere os diretórios nativos uma vez:
+Instale Flutter stable e configure Android SDK ou Windows Desktop, conforme a plataforma. Depois:
 
 ```bash
 flutter create --project-name anime_generation --org com.animegeneration --platforms=android,windows .
 flutter pub get
 flutter test
+flutter run \
+  --dart-define=SUPABASE_URL=https://SEU-PROJETO.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=SUA_CHAVE_PUBLICA
 ```
 
-Para criar os APKs Android, também é necessário configurar o Android SDK e o Java 17:
+Use apenas a chave pública `anon`/`publishable` do Supabase no app. **Nunca** inclua a chave `service_role` ou outra chave secreta em um build cliente.
 
-```bash
-flutter build apk --release --target-platform android-arm,android-arm64,android-x64
-flutter build apk --release --target-platform android-arm64
-```
+Instruções de instalação, build e download estão em [docs/INSTALACAO.md](docs/INSTALACAO.md).
 
-O build PC `.exe` deve ser compilado no Windows com o workload **Desktop development with C++** do Visual Studio:
+## Releases e atualizações
 
-```powershell
-flutter build windows --release
-```
-
-O fluxo de GitHub Actions também executa testes e publica artefatos de build para download na execução correspondente.
+Os pacotes para usuários serão publicados em [Releases](https://github.com/playernewdevbr/Anime-Generation/releases). Acompanhe o repositório com **Watch > Custom > Releases**. O workflow [Build applications](.github/workflows/build-app.yml) executa testes e prepara os três pacotes; tags de versão só publicam quando os builds terminam com sucesso e o APK está assinado com a chave de release configurada.
 
 ## Estrutura do repositório
 
@@ -101,61 +97,60 @@ O fluxo de GitHub Actions também executa testes e publica artefatos de build pa
 .
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
-│   │   ├── bug-report.yml
-│   │   ├── config.yml
-│   │   └── feature-request.yml
-│   ├── workflows/
-│   │   └── build-app.yml
+│   ├── workflows/build-app.yml
 │   └── PULL_REQUEST_TEMPLATE.md
+├── .gitignore
+├── analysis_options.yaml
 ├── assets/
 │   ├── banners/
 │   ├── logo/
 │   └── screenshots/
+├── CHANGELOG.md
+├── CONTRIBUTING.md
 ├── docs/
 │   ├── FAQ.md
 │   ├── FUNCIONALIDADES.md
-│   └── INSTALACAO.md
+│   ├── INSTALACAO.md
+│   └── SUPABASE.md
 ├── lib/
+│   ├── data/
+│   │   ├── app_store.dart
+│   │   └── models.dart
+│   ├── auth_gate.dart
 │   └── main.dart
-├── test/
-│   └── widget_test.dart
-├── .gitignore
-├── analysis_options.yaml
-├── CHANGELOG.md
-├── CONTRIBUTING.md
-├── LICENSE
 ├── pubspec.yaml
 ├── README.md
-└── SECURITY.md
+├── SECURITY.md
+├── supabase/migrations/
+│   └── 202612180001_initial_schema.sql
+├── test/widget_test.dart
+└── LICENSE
 ```
 
-`lib/` contém o protótipo Flutter, `test/` os testes de interface, e `pubspec.yaml` descreve o projeto e suas dependências do SDK Flutter. `assets/logo/` contém a identidade visual; `assets/screenshots/` está reservado para capturas futuras e `assets/banners/` para banners. `docs/` reúne informações de instalação, funcionalidades planejadas e perguntas frequentes.
+`lib/` contém a interface, autenticação e acesso aos dados; `supabase/migrations/` define tabelas, índices e políticas de acesso; `test/` contém testes de interface. `assets/` reúne identidade visual e espaços reservados para imagens.
 
 ## Roadmap
 
-### Estado atual
+### Implementado no código
 
-- Protótipo Flutter multiplataforma com catálogos manuais, favoritos, Tier List e interações locais em memória.
-- Testes básicos e fluxo de build Android Universal, ARM64 e Windows configurados.
-- Sem persistência, contas, sincronização, catálogo online ou Releases publicados.
+- Cadastro, login, sessão persistente e recuperação de senha.
+- Perfis e catálogo comunitário com busca.
+- Favoritos, Tier List, comentários, curtidas e exclusão das próprias entradas.
+- Políticas RLS para separar operações autenticadas e limitar alterações ao proprietário.
+- Fluxo de build Android Universal, ARM64 e Windows.
 
-### Etapas planejadas
+### Próximas etapas
 
-1. Validar os builds em dispositivos Android e computadores Windows.
-2. Definir uma fonte de dados autorizada para os catálogos.
-3. Projetar persistência local e recuperação dos dados entre sessões.
-4. Avaliar contas, sincronização e recursos sociais conectados.
-5. Implementar acompanhamento de episódios e capítulos.
-6. Planejar suporte a outras plataformas.
+1. Configurar e validar o projeto Supabase e os builds de Release.
+2. Testar instalação, criação de conta, confirmação de e-mail e sincronização em dispositivos reais.
+3. Adicionar acompanhamento de episódios e capítulos.
+4. Avaliar uma fonte de metadados autorizada e imagens com licença adequada.
+5. Melhorar moderação, acessibilidade e suporte a plataformas adicionais.
 
-As etapas são uma direção de trabalho e podem mudar conforme o desenvolvimento.
+## Contribuição e suporte
 
-## Contribuição
-
-Para acompanhar o projeto, observe as Releases e as Issues deste repositório. Sugestões e relatos podem ser enviados pelos templates disponíveis ao criar uma Issue.
-
-Antes de propor alterações, leia [CONTRIBUTING.md](CONTRIBUTING.md). Execute `flutter test` antes de enviar mudanças na interface ou na lógica do aplicativo.
+Abra uma Issue usando os templates para reportar problemas ou sugerir melhorias. Para contribuir com código ou documentação, leia [CONTRIBUTING.md](CONTRIBUTING.md). Não publique senhas, tokens ou dados pessoais.
 
 ## Licença
 
-O repositório contém o arquivo [LICENSE](LICENSE), que identifica a licença **MIT**. Consulte o arquivo para ver os termos aplicáveis.
+Este repositório contém a licença [MIT](LICENSE). Consulte o arquivo para os termos completos.

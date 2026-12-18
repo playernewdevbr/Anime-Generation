@@ -1,16 +1,24 @@
 # Perguntas frequentes
 
-## Existe uma versão publicada?
+## Existe uma Release para download?
 
-Não. Nenhuma versão oficial foi publicada até o momento.
+Confira a área de [Releases](https://github.com/playernewdevbr/Anime-Generation/releases). Builds em Actions são temporários e não equivalem a uma Release oficial.
 
 ## Onde devo baixar o aplicativo?
 
-Somente pela área de [Releases](https://github.com/playernewdevbr/Anime-Generation/releases) deste repositório. Não há link oficial por enquanto.
+Somente por uma Release publicada neste repositório. Não instale APKs ou executáveis obtidos de terceiros.
 
-## Qual versão do Android é necessária?
+## Como funcionam as contas?
 
-Os requisitos mínimos serão informados no primeiro Release oficial.
+Cadastro, login e recuperação de senha usam o Supabase Auth. O backend precisa estar configurado e o provedor de e-mail habilitado.
+
+## Meus dados sincronizam?
+
+Sim, quando o app está conectado ao backend Supabase configurado. O catálogo, perfil, favoritos, Tier Lists, comentários e curtidas são armazenados no banco. Títulos, perfis e comentários são visíveis a usuários autenticados; cada conta só pode editar os próprios títulos e perfil.
+
+## O app tem episódios, capítulos ou streaming?
+
+Não. Essas funções ainda não estão implementadas, e o projeto não distribui conteúdo protegido.
 
 ## Posso instalar um APK encontrado em outro site?
 
@@ -26,7 +34,7 @@ Use o template de bug disponível em `.github/ISSUE_TEMPLATE/bug-report.yml`. In
 
 ## Como contribuo?
 
-Leia [CONTRIBUTING.md](../CONTRIBUTING.md). As instruções técnicas serão ampliadas quando o código-fonte estiver disponível.
+Leia [CONTRIBUTING.md](../CONTRIBUTING.md). O aplicativo usa Flutter; execute `flutter test` antes de enviar mudanças.
 
 ## Como reporto uma vulnerabilidade?
 
