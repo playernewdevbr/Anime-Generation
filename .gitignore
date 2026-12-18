@@ -12,6 +12,11 @@ dist/
 local.properties
 captures/
 
+# Flutter and Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+
 # IDE
 .idea/
 .vscode/

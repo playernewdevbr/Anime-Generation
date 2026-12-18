@@ -1,0 +1,112 @@
+name: Build applications
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-app.yml"
+      - "analysis_options.yaml"
+      - "lib/**"
+      - "pubspec.yaml"
+      - "test/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android ${{ matrix.edition }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - edition: universal
+            target-platform: android-arm,android-arm64,android-x64
+          - edition: arm64
+            target-platform: android-arm64
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate Android project and run tests
+        shell: bash
+        run: |
+          app="$RUNNER_TEMP/anime_generation"
+          flutter create --project-name anime_generation --org com.animegeneration --platforms=android "$app"
+          cp "$GITHUB_WORKSPACE/pubspec.yaml" "$app/pubspec.yaml"
+          rm -rf "$app/lib" "$app/test"
+          cp -R "$GITHUB_WORKSPACE/lib" "$app/lib"
+          cp -R "$GITHUB_WORKSPACE/test" "$app/test"
+          cd "$app"
+          flutter pub get
+          flutter test
+
+      - name: Build APK
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/anime_generation"
+          flutter build apk --release \
+            --target-platform "${{ matrix.target-platform }}" \
+            --build-name 0.1.0 \
+            --build-number 1
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: anime-generation-${{ matrix.edition }}-apk
+          path: ${{ runner.temp }}/anime_generation/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  windows:
+    name: Windows desktop
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate Windows project and run tests
+        shell: pwsh
+        run: |
+          $app = Join-Path $env:RUNNER_TEMP "anime_generation"
+          flutter create --project-name anime_generation --org com.animegeneration --platforms=windows $app
+          Copy-Item "$env:GITHUB_WORKSPACE\pubspec.yaml" "$app\pubspec.yaml" -Force
+          Remove-Item "$app\lib", "$app\test" -Recurse -Force
+          Copy-Item "$env:GITHUB_WORKSPACE\lib" "$app\lib" -Recurse
+          Copy-Item "$env:GITHUB_WORKSPACE\test" "$app\test" -Recurse
+          Set-Location $app
+          flutter pub get
+          flutter test
+
+      - name: Build Windows application
+        shell: pwsh
+        run: |
+          $app = Join-Path $env:RUNNER_TEMP "anime_generation"
+          Set-Location $app
+          flutter build windows --release
+          $release = Join-Path $app "build\windows\x64\runner\Release"
+          Compress-Archive -Path "$release\*" -DestinationPath "$env:GITHUB_WORKSPACE\anime-generation-pc.zip" -Force
+
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: anime-generation-pc-windows
+          path: anime-generation-pc.zip
+          if-no-files-found: error

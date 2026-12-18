@@ -1,37 +1,51 @@
-# Instalação
+# Execução e builds
 
-## Android
+## Estado das versões
 
-Ainda não existe uma versão oficial publicada. Quando o primeiro APK estiver disponível, ele será anexado a uma versão na área de [Releases](https://github.com/playernewdevbr/Anime-Generation/releases).
+O repositório contém um protótipo Flutter, mas ainda não existe APK ou executável oficial. Os builds executados pelo GitHub Actions são artefatos de validação, não Releases oficiais. Baixe versões de usuário somente pela área de [Releases](https://github.com/playernewdevbr/Anime-Generation/releases).
 
-### Antes de instalar
+## Executar localmente
 
-- Confirme que o arquivo veio de um Release oficial deste repositório.
-- Verifique os requisitos mínimos informados no Release.
-- Faça uma cópia de segurança dos dados importantes do dispositivo.
-- Não instale APKs enviados por terceiros ou publicados em links não oficiais.
+Instale Flutter stable e, na raiz do repositório, gere os diretórios nativos do Android e Windows:
 
-### Instalação de APK
+```bash
+flutter create --project-name anime_generation --org com.animegeneration --platforms=android,windows .
+flutter pub get
+flutter test
+```
 
-1. Baixe o arquivo `.apk` do Release oficial.
-2. Abra o arquivo pelo gerenciador de arquivos ou pela notificação de download.
-3. Autorize a instalação da fonte usada, caso o Android solicite.
-4. Revise as informações exibidas pelo sistema.
-5. Confirme a instalação.
+Os dados do protótipo são mantidos somente na memória durante a sessão. Não há conta, sincronização ou catálogo online.
 
-Se o Android bloquear o arquivo, confirme primeiro a origem e a integridade da publicação. Não desative proteções apenas para instalar um arquivo cuja procedência não esteja confirmada.
+## Builds Android
 
-### Atualização
+Configure o Android SDK e o Java 17. Para criar o APK Universal com suporte a ARM, ARM64 e x86_64:
 
-Abra a área de Releases e baixe a versão mais recente oficialmente publicada. O aplicativo poderá solicitar uma confirmação de atualização ou substituição dependendo da assinatura usada pelo Release.
+```bash
+flutter build apk --release --target-platform android-arm,android-arm64,android-x64
+```
 
-Não instale um APK com origem diferente da versão atual sem verificar as orientações oficiais.
+Para criar o APK destinado a ARM64:
 
-### Remoção
+```bash
+flutter build apk --release --target-platform android-arm64
+```
 
-Para remover o aplicativo:
+Os arquivos resultantes ficam em `build/app/outputs/flutter-apk/`.
 
-1. Abra **Configurações** no Android.
-2. Acesse **Aplicativos**.
-3. Selecione **Anime Generation**.
-4. Toque em **Desinstalar**.
+## Build para Windows
+
+Em um computador Windows, instale Flutter stable e o workload **Desktop development with C++** do Visual Studio. Então execute:
+
+```powershell
+flutter build windows --release
+```
+
+O executável e suas dependências ficam em `build/windows/x64/runner/Release/`. Distribua o diretório completo ou um arquivo compactado dele; o `.exe` não deve ser separado dos arquivos necessários.
+
+## Artefatos de CI
+
+O workflow [Build applications](../.github/workflows/build-app.yml) compila os dois APKs e o pacote Windows e executa os testes. Os artefatos podem ser baixados na página **Actions** da execução bem-sucedida e têm validade limitada pelo GitHub. Eles não substituem uma Release oficial.
+
+## Downloads e atualizações oficiais
+
+Quando houver versões para usuários, os APKs e o pacote Windows serão anexados a uma Release em [Releases](https://github.com/playernewdevbr/Anime-Generation/releases). Confira as notas e requisitos informados na respectiva publicação. Não instale pacotes de fontes não verificadas.
