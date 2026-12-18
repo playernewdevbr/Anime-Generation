@@ -1,3 +1,4 @@
+import 'package:anime_generation/auth_gate.dart';
 import 'package:anime_generation/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +17,7 @@ void main() {
       'https://anime-generation.supabase.co',
       'test-public-key',
     );
-    await tester.pumpWidget(AnimeGenerationApp(client: client));
+    await tester.pumpWidget(AuthScreen(client: client));
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Entrar'), findsOneWidget);
@@ -34,6 +35,5 @@ void main() {
     expect(find.text('Informe um e-mail válido.'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
-    await client.dispose();
   });
 }
