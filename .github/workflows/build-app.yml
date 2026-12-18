@@ -88,6 +88,13 @@ jobs:
           flutter test
           flutter analyze
 
+      - name: Verify Release backend configuration
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          test -n "$SUPABASE_URL" || { echo "Configure the SUPABASE_URL repository secret before creating a release tag."; exit 1; }
+          test -n "$SUPABASE_ANON_KEY" || { echo "Configure the SUPABASE_ANON_KEY repository secret before creating a release tag."; exit 1; }
+
       - name: Configure Android release signing
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
@@ -137,18 +144,17 @@ jobs:
           PY
 
       - name: Build APK
-        if: env.SUPABASE_URL != '' && env.SUPABASE_ANON_KEY != ''
         shell: bash
         run: |
-          test -n "$SUPABASE_URL" || { echo "Configure the SUPABASE_URL repository secret."; exit 1; }
-          test -n "$SUPABASE_ANON_KEY" || { echo "Configure the SUPABASE_ANON_KEY repository secret."; exit 1; }
+          supabase_url="${SUPABASE_URL:-https://ci.invalid}"
+          supabase_key="${SUPABASE_ANON_KEY:-ci-only-not-a-real-key}"
           cd "$RUNNER_TEMP/anime_generation"
           flutter build apk --release \
             --target-platform "${{ matrix.target-platform }}" \
             --build-name 0.2.0 \
             --build-number 2 \
-            --dart-define="SUPABASE_URL=$SUPABASE_URL" \
-            --dart-define="SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY"
+            --dart-define="SUPABASE_URL=$supabase_url" \
+            --dart-define="SUPABASE_ANON_KEY=$supabase_key"
 
       - name: Upload APK
         if: env.SUPABASE_URL != '' && env.SUPABASE_ANON_KEY != ''
@@ -195,18 +201,17 @@ jobs:
           flutter analyze
 
       - name: Build Windows application
-        if: env.SUPABASE_URL != '' && env.SUPABASE_ANON_KEY != ''
         shell: pwsh
         run: |
-          if ([string]::IsNullOrWhiteSpace($env:SUPABASE_URL)) { throw "Configure the SUPABASE_URL repository secret." }
-          if ([string]::IsNullOrWhiteSpace($env:SUPABASE_ANON_KEY)) { throw "Configure the SUPABASE_ANON_KEY repository secret." }
+          $supabaseUrl = if ([string]::IsNullOrWhiteSpace($env:SUPABASE_URL)) { "https://ci.invalid" } else { $env:SUPABASE_URL }
+          $supabaseKey = if ([string]::IsNullOrWhiteSpace($env:SUPABASE_ANON_KEY)) { "ci-only-not-a-real-key" } else { $env:SUPABASE_ANON_KEY }
           $app = Join-Path $env:RUNNER_TEMP "anime_generation"
           Set-Location $app
           flutter build windows --release `
             --build-name 0.2.0 `
             --build-number 2 `
-            --dart-define="SUPABASE_URL=$env:SUPABASE_URL" `
-            --dart-define="SUPABASE_ANON_KEY=$env:SUPABASE_ANON_KEY"
+            --dart-define="SUPABASE_URL=$supabaseUrl" `
+            --dart-define="SUPABASE_ANON_KEY=$supabaseKey"
           $release = Join-Path $app "build\windows\x64\runner\Release"
           Compress-Archive -Path "$release\*" -DestinationPath "$env:GITHUB_WORKSPACE\anime-generation-pc.zip" -Force
 
