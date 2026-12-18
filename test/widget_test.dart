@@ -1,5 +1,6 @@
 import 'package:anime_generation/auth_gate.dart';
 import 'package:anime_generation/main.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -17,7 +18,7 @@ void main() {
       'https://anime-generation.supabase.co',
       'test-public-key',
     );
-    await tester.pumpWidget(AuthScreen(client: client));
+    await tester.pumpWidget(MaterialApp(home: AuthScreen(client: client)));
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Entrar'), findsOneWidget);
