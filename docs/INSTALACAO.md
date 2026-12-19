@@ -2,18 +2,18 @@
 
 ## Downloads oficiais
 
-Os APKs e o pacote Windows só são oficiais quando anexados a uma [Release](https://github.com/playernewdevbr/Anime-Generation/releases). Builds apresentados na página **Actions** são artefatos temporários para validação.
+Os APKs só são oficiais quando anexados a uma [Release](https://github.com/playernewdevbr/Anime-Generation/releases). Builds apresentados na página **Actions** são artefatos temporários para validação.
 
-Até a publicação da primeira Release, não instale APKs ou executáveis obtidos de terceiros.
+Até a publicação da primeira Release, não instale APKs obtidos de terceiros.
 
 ## Preparar o ambiente
 
-Instale Flutter stable. Para Android, configure também Android SDK e Java 17. Para Windows, use Windows com o workload **Desktop development with C++** do Visual Studio.
+Instale Flutter stable, Android SDK e Java 17.
 
 Gere os diretórios nativos e instale as dependências:
 
 ```bash
-flutter create --project-name anime_generation --org com.animegeneration --platforms=android,windows .
+flutter create --project-name anime_generation --org com.animegeneration --platforms=android .
 flutter pub get
 ```
 
@@ -57,24 +57,12 @@ flutter build apk --release \
 
 Os arquivos resultantes ficam em `build/app/outputs/flutter-apk/`. APKs destinados a atualização devem usar sempre a mesma chave de assinatura de Release.
 
-## Build para Windows
-
-No PowerShell:
-
-```powershell
-flutter build windows --release `
-  --dart-define="SUPABASE_URL=https://SEU-PROJETO.supabase.co" `
-  --dart-define="SUPABASE_ANON_KEY=SUA_CHAVE_PUBLICA"
-```
-
-O `.exe` e suas bibliotecas ficam em `build/windows/x64/runner/Release/`. Distribua o diretório inteiro em um ZIP; não mova o executável isoladamente.
-
 ## GitHub Actions e publicação
 
-O workflow [Build applications](../.github/workflows/build-app.yml) executa os testes e compila os três pacotes. Para builds funcionais, configure `SUPABASE_URL` e `SUPABASE_ANON_KEY` nos Secrets do repositório, e aplique a migration descrita em [SUPABASE.md](SUPABASE.md).
+O workflow [Build Android applications](../.github/workflows/build-app.yml) executa os testes e compila os APKs Universal e ARM64. Para builds funcionais, configure `SUPABASE_URL` e `SUPABASE_ANON_KEY` nos Secrets do repositório, e aplique a migration descrita em [SUPABASE.md](SUPABASE.md).
 
-Uma tag `v*` publica uma pré-release após todos os builds passarem. Para essa publicação, configure também os quatro secrets de assinatura Android descritos no guia Supabase. Faça backup do keystore: sem a mesma chave, o Android não aceitará uma versão futura como atualização da instalada.
+Uma tag `v*` publica uma pré-release após os builds passarem. Para essa publicação, configure também os quatro secrets de assinatura Android descritos no guia Supabase. Faça backup do keystore: sem a mesma chave, o Android não aceitará uma versão futura como atualização da instalada.
 
 ## Atualização e remoção
 
-Para atualizar, baixe a versão mais recente da área de Releases e siga as instruções daquela versão. Para remover o app Android, abra **Configurações > Aplicativos > Anime Generation > Desinstalar**. A remoção do app Windows é feita apagando o diretório extraído.
+Para atualizar, baixe a versão mais recente da área de Releases e siga as instruções daquela versão. Para remover o app Android, abra **Configurações > Aplicativos > Anime Generation > Desinstalar**.

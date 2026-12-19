@@ -1,4 +1,4 @@
-name: Build applications
+name: Build Android applications
 
 on:
   push:
@@ -164,69 +164,10 @@ jobs:
           path: ${{ runner.temp }}/anime_generation/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
 
-  windows:
-    name: Windows desktop
-    runs-on: windows-latest
-    env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-
-      - name: Generate Windows project and run tests
-        shell: pwsh
-        run: |
-          $app = Join-Path $env:RUNNER_TEMP "anime_generation"
-          flutter create --project-name anime_generation --org com.animegeneration --platforms=windows $app
-          Copy-Item "$env:GITHUB_WORKSPACE\pubspec.yaml" "$app\pubspec.yaml" -Force
-          Copy-Item "$env:GITHUB_WORKSPACE\analysis_options.yaml" "$app\analysis_options.yaml" -Force
-          Remove-Item "$app\lib", "$app\test" -Recurse -Force
-          Copy-Item "$env:GITHUB_WORKSPACE\lib" "$app\lib" -Recurse
-          Copy-Item "$env:GITHUB_WORKSPACE\test" "$app\test" -Recurse
-          $runnerSources = Get-ChildItem "$app\windows\runner" -Filter *.cpp
-          foreach ($source in $runnerSources) {
-            $content = Get-Content $source.FullName -Raw
-            $content = $content.Replace('L"anime_generation"', 'L"Anime Generation"')
-            Set-Content $source.FullName $content
-          }
-          Set-Location $app
-          flutter pub get
-          flutter test
-          flutter analyze
-
-      - name: Build Windows application
-        shell: pwsh
-        run: |
-          $supabaseUrl = if ([string]::IsNullOrWhiteSpace($env:SUPABASE_URL)) { "https://ci.invalid" } else { $env:SUPABASE_URL }
-          $supabaseKey = if ([string]::IsNullOrWhiteSpace($env:SUPABASE_ANON_KEY)) { "ci-only-not-a-real-key" } else { $env:SUPABASE_ANON_KEY }
-          $app = Join-Path $env:RUNNER_TEMP "anime_generation"
-          Set-Location $app
-          flutter build windows --release `
-            --build-name 0.2.0 `
-            --build-number 2 `
-            --dart-define="SUPABASE_URL=$supabaseUrl" `
-            --dart-define="SUPABASE_ANON_KEY=$supabaseKey"
-          $release = Join-Path $app "build\windows\x64\runner\Release"
-          Compress-Archive -Path "$release\*" -DestinationPath "$env:GITHUB_WORKSPACE\anime-generation-pc.zip" -Force
-
-      - name: Upload Windows package
-        if: env.SUPABASE_URL != '' && env.SUPABASE_ANON_KEY != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: anime-generation-pc-windows
-          path: anime-generation-pc.zip
-          if-no-files-found: error
-
   publish:
     name: Publish prerelease
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [android, windows]
+    needs: [android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -242,7 +183,6 @@ jobs:
         run: |
           test -f release-assets/anime-generation-universal-apk/app-release.apk || { echo "Universal APK missing. Configure Supabase secrets and rerun the tag."; exit 1; }
           test -f release-assets/anime-generation-arm64-apk/app-release.apk || { echo "ARM64 APK missing. Configure Supabase secrets and rerun the tag."; exit 1; }
-          test -f release-assets/anime-generation-pc-windows/anime-generation-pc.zip || { echo "Windows package missing. Configure Supabase secrets and rerun the tag."; exit 1; }
 
       - name: Publish GitHub prerelease
         env:
@@ -253,8 +193,7 @@ jobs:
           gh release create "$TAG" \
             "release-assets/anime-generation-universal-apk/app-release.apk#Anime-Generation-Universal.apk" \
             "release-assets/anime-generation-arm64-apk/app-release.apk#Anime-Generation-ARM64.apk" \
-            "release-assets/anime-generation-pc-windows/anime-generation-pc.zip#Anime-Generation-PC-Windows.zip" \
             --repo "$GITHUB_REPOSITORY" \
             --title "Anime Generation $TAG" \
             --prerelease \
-            --notes "Versão de pré-lançamento para testes. Leia as notas e requisitos antes da instalação. Builds Android assinados e pacote Windows x64."
+            --notes "Versão Android de pré-lançamento para testes. Leia as notas e requisitos antes da instalação. APKs Universal e ARM64 assinados."
